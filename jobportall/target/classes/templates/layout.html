@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:unless="${title}" th:text="'Job Portal - Find Your Dream Job'">Job Portal</title>
+    <title th:if="${title}" th:text="${title}">Job Portal</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">
+                <i class="bi bi-briefcase-fill me-2"></i>Job Portal
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/jobs}">Browse Jobs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/about}">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/contact}">Contact</a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <!-- Guest User -->
+                    <li sec:authorize="!isAuthenticated()">
+                        <a class="nav-link" th:href="@{/auth/login}">Login</a>
+                    </li>
+                    <li sec:authorize="!isAuthenticated()">
+                        <a class="nav-link" th:href="@{/auth/register}">Register</a>
+                    </li>
+                    
+                    <!-- Authenticated User -->
+                    <li sec:authorize="isAuthenticated()">
+                        <span class="nav-link text-white">
+                            Welcome, <span sec:authentication="name"></span>
+                        </span>
+                    </li>
+                    
+                    <!-- Job Seeker Links -->
+                    <li sec:authorize="hasRole('JOB_SEEKER')">
+                        <a class="nav-link" th:href="@{/applications/my-applications}">My Applications</a>
+                    </li>
+                    
+                    <!-- Employer Links -->
+                    <li sec:authorize="hasRole('EMPLOYER')">
+                        <a class="nav-link" th:href="@{/jobs/post}">Post Job</a>
+                    </li>
+                    <li sec:authorize="hasRole('EMPLOYER')">
+                        <a class="nav-link" th:href="@{/jobs/my-jobs}">My Jobs</a>
+                    </li>
+                    
+                    <!-- Logout -->
+                    <li sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/auth/logout}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container mt-3">
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container mt-4 mb-5">
+        <div th:fragment="content"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>Job Portal</h5>
+                    <p>Find your dream job or hire the best talent. Your career journey starts here.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a th:href="@{/}" class="text-light">Home</a></li>
+                        <li><a th:href="@{/jobs}" class="text-light">Browse Jobs</a></li>
+                        <li><a th:href="@{/about}" class="text-light">About Us</a></li>
+                        <li><a th:href="@{/contact}" class="text-light">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Info</h5>
+                    <p><i class="bi bi-envelope me-2"></i>info@jobportal.com</p>
+                    <p><i class="bi bi-phone me-2"></i>+1 234 567 8900</p>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p class="mb-0">&copy; 2024 Job Portal. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

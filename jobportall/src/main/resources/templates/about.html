@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: content}">
+<head>
+    <title>About Us - Job Portal</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <!-- Page Header -->
+        <div class="bg-primary text-white py-5 mb-5 rounded">
+            <div class="container text-center">
+                <h1 class="display-4">About Job Portal</h1>
+                <p class="lead">Connecting talented professionals with great companies</p>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Mission Section -->
+            <div class="row mb-5">
+                <div class="col-lg-8 mx-auto">
+                    <h2 class="text-center mb-4">Our Mission</h2>
+                    <p class="lead text-center text-muted">
+                        To revolutionize the way people find jobs and companies hire talent by creating 
+                        a seamless, efficient, and transparent job marketplace.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <div class="row mb-5">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-search display-4 text-primary mb-3"></i>
+                            <h4 class="card-title">Smart Search</h4>
+                            <p class="card-text text-muted">
+                                Find the perfect job with our advanced search and filtering capabilities. 
+                                Search by location, job type, category, and more.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-people display-4 text-primary mb-3"></i>
+                            <h4 class="card-title">For Everyone</h4>
+                            <p class="card-text text-muted">
+                                Whether you're a job seeker looking for opportunities or an employer 
+                                seeking top talent, our platform serves all your needs.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-shield-check display-4 text-primary mb-3"></i>
+                            <h4 class="card-title">Trusted Platform</h4>
+                            <p class="card-text text-muted">
+                                We verify all employers and provide a safe environment for job seekers 
+                                to connect with legitimate opportunities.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="bg-light p-5 rounded mb-5">
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <h3 class="display-6 text-primary">10K+</h3>
+                        <p class="text-muted">Job Seekers</p>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <h3 class="display-6 text-primary">500+</h3>
+                        <p class="text-muted">Companies</p>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <h3 class="display-6 text-primary">5K+</h3>
+                        <p class="text-muted">Jobs Posted</p>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <h3 class="display-6 text-primary">95%</h3>
+                        <p class="text-muted">Success Rate</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How It Works Section -->
+            <div class="mb-5">
+                <h2 class="text-center mb-5">How It Works</h2>
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body p-4">
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                             style="width: 50px; height: 50px;">
+                                            <span class="fw-bold">1</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h5 class="card-title">Create an Account</h5>
+                                        <p class="card-text text-muted">
+                                            Sign up as a job seeker or employer. It's quick, easy, and completely free.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body p-4">
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                             style="width: 50px; height: 50px;">
+                                            <span class="fw-bold">2</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h5 class="card-title">Complete Your Profile</h5>
+                                        <p class="card-text text-muted">
+                                            Add your skills, experience, and preferences. Employers can showcase 
+                                            their company culture and job openings.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body p-4">
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                             style="width: 50px; height: 50px;">
+                                            <span class="fw-bold">3</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h5 class="card-title">Search or Post Jobs</h5>
+                                        <p class="card-text text-muted">
+                                            Job seekers can browse and apply to jobs. Employers can post job 
+                                            openings and manage applications.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body p-4">
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                             style="width: 50px; height: 50px;">
+                                            <span class="fw-bold">4</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h5 class="card-title">Connect & Succeed</h5>
+                                        <p class="card-text text-muted">
+                                            Get matched with the right opportunities. Communicate directly 
+                                            and land your dream job or perfect candidate.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA Section -->
+            <div class="bg-primary text-white p-5 rounded text-center">
+                <h2 class="mb-3">Ready to Get Started?</h2>
+                <p class="lead mb-4">Join thousands of professionals who have found success through our platform</p>
+                <div sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/auth/register}" class="btn btn-light btn-lg me-2">Create Free Account</a>
+                    <a th:href="@{/jobs}" class="btn btn-outline-light btn-lg">Browse Jobs</a>
+                </div>
+                <div sec:authorize="isAuthenticated()">
+                    <a th:href="@{/jobs}" class="btn btn-light btn-lg">Browse Jobs</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: content}">
+<head>
+    <title>Job Applications - Job Portal</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/jobs}">Jobs</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/jobs/my-jobs}">My Jobs</a></li>
+                <li class="breadcrumb-item active">Applications</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="mb-0">Applications for <span th:text="${job.title}">Job Title</span></h1>
+                <p class="text-muted mb-0">
+                    <span th:text="${#numbers.formatInteger(#numbers.length(applications), 3)}">0</span> applications received
+                </p>
+            </div>
+            <a th:href="@{/jobs/my-jobs}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back to My Jobs
+            </a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(applications)}" class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>No applications received yet for this job.
+        </div>
+
+        <div th:unless="${#lists.isEmpty(applications)}">
+            <div class="card mb-3" th:each="application : ${applications}">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h5 class="card-title mb-1" th:text="${application.applicant.firstName + ' ' + application.applicant.lastName}">
+                                        Applicant Name
+                                    </h5>
+                                    <p class="text-muted mb-0 small">
+                                        <i class="bi bi-envelope me-1"></i>
+                                        <span th:text="${application.applicant.email}">email@example.com</span>
+                                    </p>
+                                </div>
+                                <span class="badge fs-6" 
+                                      th:classappend="${application.status == 'PENDING' ? 'bg-warning' : 
+                                                      application.status == 'REVIEWED' ? 'bg-info' :
+                                                      application.status == 'SHORTLISTED' ? 'bg-primary' :
+                                                      application.status == 'ACCEPTED' ? 'bg-success' : 'bg-danger'}"
+                                      th:text="${application.status}">
+                                    Status
+                                </span>
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="fw-bold">Cover Letter:</h6>
+                                <div class="bg-light p-3 rounded" th:text="${application.coverLetter}" style="white-space: pre-wrap;">
+                                    Cover letter content
+                                </div>
+                            </div>
+
+                            <div th:if="${application.resume}" class="mb-3">
+                                <h6 class="fw-bold">Resume/CV:</h6>
+                                <a th:href="${application.resume}" target="_blank" class="text-decoration-none">
+                                    <i class="bi bi-file-earmark-text me-1"></i>
+                                    <span th:text="${application.resume}">Resume Link</span>
+                                </a>
+                            </div>
+
+                            <div class="d-flex gap-2 flex-wrap">
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar-check me-1"></i>
+                                    Applied: <span th:text="${#temporals.format(application.appliedDate, 'MMM dd, yyyy HH:mm')}">Date</span>
+                                </small>
+                                <small class="text-muted" th:if="${application.reviewedDate}">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Reviewed: <span th:text="${#temporals.format(application.reviewedDate, 'MMM dd, yyyy HH:mm')}">Date</span>
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                            <div class="d-flex flex-column gap-2">
+                                <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" 
+                                        th:data-bs-target="'#updateStatusModal' + ${application.id}">
+                                    <i class="bi bi-arrow-repeat me-1"></i>Update Status
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Status Modals -->
+    <div th:each="application : ${applications}">
+        <div class="modal fade" th:id="'updateStatusModal' + ${application.id}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Update Application Status</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form th:action="@{/applications/{id}/update-status(id=${application.id})}" method="post">
+                            <div class="mb-3">
+                                <label for="status" class="form-label">Status</label>
+                                <select class="form-select" id="status" name="status" required>
+                                    <option value="PENDING" th:selected="${application.status == 'PENDING'}">Pending</option>
+                                    <option value="REVIEWED" th:selected="${application.status == 'REVIEWED'}">Reviewed</option>
+                                    <option value="SHORTLISTED" th:selected="${application.status == 'SHORTLISTED'}">Shortlisted</option>
+                                    <option value="REJECTED" th:selected="${application.status == 'REJECTED'}">Rejected</option>
+                                    <option value="ACCEPTED" th:selected="${application.status == 'ACCEPTED'}">Accepted</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="employerNotes" class="form-label">Notes (Optional)</label>
+                                <textarea class="form-control" id="employerNotes" name="employerNotes" rows="4" 
+                                          placeholder="Add any notes or feedback for the applicant..."></textarea>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-1"></i>Update Status
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

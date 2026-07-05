@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout.html :: content}">
+<head>
+    <title>My Applications - Job Portal</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/jobs}">Jobs</a></li>
+                <li class="breadcrumb-item active">My Applications</li>
+            </ol>
+        </nav>
+
+        <h1 class="mb-4">My Applications</h1>
+
+        <div th:if="${#lists.isEmpty(applications)}" class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>You haven't applied to any jobs yet. 
+            <a th:href="@{/jobs}" class="alert-link">Browse jobs</a> to find opportunities!
+        </div>
+
+        <div th:unless="${#lists.isEmpty(applications)}">
+            <div class="card mb-3" th:each="application : ${applications}">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">
+                                    <a th:href="@{/jobs/{id}(id=${application.job.id})}" 
+                                       class="text-decoration-none text-dark">
+                                        <span th:text="${application.job.title}">Job Title</span>
+                                    </a>
+                                </h5>
+                                <span class="badge" 
+                                      th:classappend="${application.status == 'PENDING' ? 'bg-warning' : 
+                                                      application.status == 'REVIEWED' ? 'bg-info' :
+                                                      application.status == 'SHORTLISTED' ? 'bg-primary' :
+                                                      application.status == 'ACCEPTED' ? 'bg-success' : 'bg-danger'}"
+                                      th:text="${application.status}">
+                                    Status
+                                </span>
+                            </div>
+                            
+                            <h6 class="card-subtitle mb-2 text-muted" 
+                                th:text="${application.job.employer.companyName ?: application.job.employer.firstName + ' ' + application.job.employer.lastName}">
+                                Company Name
+                            </h6>
+                            
+                            <div class="mb-2">
+                                <i class="bi bi-geo-alt text-muted me-1"></i>
+                                <span th:text="${application.job.location}">Location</span>
+                                <span class="mx-2">|</span>
+                                <i class="bi bi-briefcase text-muted me-1"></i>
+                                <span th:text="${application.job.jobType}">Job Type</span>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <i class="bi bi-calendar-check text-muted me-1"></i>
+                                <strong>Applied:</strong> 
+                                <span th:text="${#temporals.format(application.appliedDate, 'MMM dd, yyyy')}">Applied Date</span>
+                            </div>
+                            
+                            <div th:if="${application.employerNotes}" class="alert alert-light mt-2">
+                                <strong>Employer Notes:</strong>
+                                <p class="mb-0 mt-1" th:text="${application.employerNotes}">Notes</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                            <div class="d-flex flex-column gap-2">
+                                <a th:href="@{/jobs/{id}(id=${application.job.id})}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-eye me-1"></i>View Job
+                                </a>
+                                <form th:action="@{/applications/{id}/withdraw(id=${application.id})}" method="post" 
+                                      th:if="${application.status == 'PENDING'}"
+                                      onsubmit="return confirm('Are you sure you want to withdraw this application?')">
+                                    <button type="submit" class="btn btn-danger btn-sm w-100">
+                                        <i class="bi bi-x-circle me-1"></i>Withdraw
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

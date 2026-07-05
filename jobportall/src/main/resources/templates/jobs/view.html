@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: content}">
+<head>
+    <title th:text="${job.title} + ' - Job Portal'">Job Details - Job Portal</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/jobs}">Jobs</a></li>
+                <li class="breadcrumb-item active" th:text="${job.title}">Job Title</li>
+            </ol>
+        </nav>
+
+        <div class="row">
+            <!-- Job Details -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body p-5">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h1 class="mb-2" th:text="${job.title}">Job Title</h1>
+                                <h5 class="text-muted" th:text="${job.employer.companyName ?: job.employer.firstName + ' ' + job.employer.lastName}">
+                                    Company Name
+                                </h5>
+                            </div>
+                            <span class="badge bg-success fs-6" th:if="${job.active}">Active</span>
+                            <span class="badge bg-secondary fs-6" th:unless="${job.active}">Inactive</span>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-2">
+                                <i class="bi bi-geo-alt text-primary me-2"></i>
+                                <strong>Location:</strong> <span th:text="${job.location}">Location</span>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <i class="bi bi-briefcase text-primary me-2"></i>
+                                <strong>Job Type:</strong> <span th:text="${job.jobType}">Job Type</span>
+                            </div>
+                            <div class="col-md-6 mb-2" th:if="${job.salaryRange}">
+                                <i class="bi bi-currency-dollar text-primary me-2"></i>
+                                <strong>Salary:</strong> <span th:text="${job.salaryRange}">Salary Range</span>
+                            </div>
+                            <div class="col-md-6 mb-2" th:if="${job.experienceLevel}">
+                                <i class="bi bi-bar-chart text-primary me-2"></i>
+                                <strong>Level:</strong> <span th:text="${job.experienceLevel}">Level</span>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <i class="bi bi-calendar text-primary me-2"></i>
+                                <strong>Posted:</strong> 
+                                <span th:text="${#temporals.format(job.postedDate, 'MMM dd, yyyy')}">Posted Date</span>
+                            </div>
+                            <div class="col-md-6 mb-2" th:if="${job.applicationDeadline}">
+                                <i class="bi bi-clock text-primary me-2"></i>
+                                <strong>Deadline:</strong> 
+                                <span th:text="${#temporals.format(job.applicationDeadline, 'MMM dd, yyyy')}">Deadline</span>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="mb-4">
+                            <h4 class="mb-3">Job Description</h4>
+                            <div th:text="${job.description}" class="text-muted" style="white-space: pre-wrap;">
+                                Job description content
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h4 class="mb-3">Requirements</h4>
+                            <div th:text="${job.requirements}" class="text-muted" style="white-space: pre-wrap;">
+                                Job requirements content
+                            </div>
+                        </div>
+
+                        <div sec:authorize="hasRole('JOB_SEEKER')" class="mt-4">
+                            <div th:if="${hasApplied}" class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>You have already applied for this job.
+                            </div>
+                            <div th:unless="${hasApplied}">
+                                <button type="button" class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#applyModal">
+                                    <i class="bi bi-send me-2"></i>Apply Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <div sec:authorize="hasRole('EMPLOYER')" class="mt-4">
+                            <a th:href="@{/jobs/{id}/edit(id=${job.id})}" class="btn btn-warning me-2">
+                                <i class="bi bi-pencil me-1"></i>Edit Job
+                            </a>
+                            <form th:action="@{/jobs/{id}/delete(id=${job.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-danger" 
+                                        onclick="return confirm('Are you sure you want to delete this job?')">
+                                    <i class="bi bi-trash me-1"></i>Delete Job
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Job Info Card -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Job Overview</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Category:</span>
+                            <strong th:text="${job.category}">Category</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Job Type:</span>
+                            <strong th:text="${job.jobType}">Job Type</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Experience:</span>
+                            <strong th:text="${job.experienceLevel}">Level</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Posted:</span>
+                            <strong th:text="${#temporals.format(job.postedDate, 'MMM dd, yyyy')}">Date</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Views:</span>
+                            <strong th:text="${job.views}">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employer Info Card -->
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5 class="mb-0">About the Employer</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6 th:text="${job.employer.companyName ?: job.employer.firstName + ' ' + job.employer.lastName}">
+                            Company Name
+                        </h6>
+                        <p class="text-muted small mb-2" th:if="${job.employer.companyName}">
+                            Posted by: <span th:text="${job.employer.firstName + ' ' + job.employer.lastName}">Employer Name</span>
+                        </p>
+                        <p class="text-muted small mb-0" th:if="${job.employer.phoneNumber}">
+                            <i class="bi bi-phone me-1"></i>
+                            <span th:text="${job.employer.phoneNumber}">Phone</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Apply Modal -->
+    <div class="modal fade" id="applyModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Apply for <span th:text="${job.title}">Job</span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form th:action="@{/applications/apply/{jobId}(jobId=${job.id})}" method="post">
+                        <div class="mb-3">
+                            <label for="coverLetter" class="form-label">Cover Letter</label>
+                            <textarea class="form-control" id="coverLetter" name="coverLetter" rows="6" 
+                                      required placeholder="Tell us why you're a great fit for this position..."></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="resume" class="form-label">Resume/CV (Optional)</label>
+                            <input type="text" class="form-control" id="resume" name="resume" 
+                                   placeholder="Link to your resume or portfolio">
+                            <div class="form-text">You can provide a link to your resume or portfolio</div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-send me-2"></i>Submit Application
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

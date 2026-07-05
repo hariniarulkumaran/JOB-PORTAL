@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: content}">
+<head>
+    <title>Home - Job Portal</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <!-- Hero Section -->
+        <div class="bg-primary text-white py-5 mb-5 rounded">
+            <div class="container text-center">
+                <h1 class="display-4 mb-3">Find Your Dream Job Today</h1>
+                <p class="lead mb-4">Connect with top employers and discover opportunities that match your skills</p>
+                
+                <!-- Search Form -->
+                <form th:action="@{/}" method="get" class="row g-3 justify-content-center">
+                    <div class="col-md-4">
+                        <input type="text" class="form-control" name="keyword" placeholder="Job title, keywords..." 
+                               th:value="${keyword}">
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" class="form-control" name="location" placeholder="Location" 
+                               th:value="${location}">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-light w-100">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="row mb-5">
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-briefcase display-4 text-primary mb-3"></i>
+                        <h3 class="card-title" th:text="${#lists.size(jobs)}">0</h3>
+                        <p class="card-text">Active Jobs</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-building display-4 text-primary mb-3"></i>
+                        <h3 class="card-title">500+</h3>
+                        <p class="card-text">Companies</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-people display-4 text-primary mb-3"></i>
+                        <h3 class="card-title">10,000+</h3>
+                        <p class="card-text">Job Seekers</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Featured Jobs Section -->
+        <div class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Latest Jobs</h2>
+                <a th:href="@{/jobs}" class="btn btn-outline-primary">View All Jobs</a>
+            </div>
+            
+            <div class="row" th:if="${#lists.isEmpty(jobs)}">
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        <i class="bi bi-info-circle me-2"></i>No jobs available at the moment. Please check back later!
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row" th:unless="${#lists.isEmpty(jobs)}">
+                <div class="col-md-6 col-lg-4 mb-4" th:each="job : ${jobs}">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title" th:text="${job.title}">Job Title</h5>
+                                <span class="badge bg-success" th:if="${job.active}">Active</span>
+                            </div>
+                            
+                            <h6 class="card-subtitle mb-2 text-muted" th:text="${job.employer.companyName ?: job.employer.firstName + ' ' + job.employer.lastName}">
+                                Company Name
+                            </h6>
+                            
+                            <div class="mb-2">
+                                <i class="bi bi-geo-alt me-1"></i>
+                                <span th:text="${job.location}">Location</span>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <i class="bi bi-briefcase me-1"></i>
+                                <span th:text="${job.jobType}">Job Type</span>
+                            </div>
+                            
+                            <div class="mb-3" th:if="${job.salaryRange}">
+                                <i class="bi bi-currency-dollar me-1"></i>
+                                <span th:text="${job.salaryRange}">Salary Range</span>
+                            </div>
+                            
+                            <p class="card-text text-muted small" th:text="${#strings.substring(job.description, 0, 150)} + '...'">
+                                Job description preview
+                            </p>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar me-1"></i>
+                                    <span th:text="${#temporals.format(job.postedDate, 'MMM dd, yyyy')}">Posted Date</span>
+                                </small>
+                                <a th:href="@{/jobs/{id}(id=${job.id})}" class="btn btn-primary btn-sm">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categories Section -->
+        <div class="mb-5">
+            <h2 class="mb-4">Browse by Category</h2>
+            <div class="row">
+                <div class="col-md-3 mb-3" th:each="category : ${categories}">
+                    <a th:href="@{/jobs(category=${category})}" class="card text-decoration-none text-dark">
+                        <div class="card-body text-center">
+                            <i class="bi bi-folder display-6 text-primary mb-2"></i>
+                            <h6 class="card-title" th:text="${category}">Category</h6>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="bg-light p-5 rounded text-center">
+            <h2 class="mb-3">Ready to Get Started?</h2>
+            <p class="lead mb-4">Join thousands of job seekers and employers on our platform</p>
+            <div sec:authorize="!isAuthenticated()">
+                <a th:href="@{/auth/register}" class="btn btn-primary btn-lg me-2">Create Account</a>
+                <a th:href="@{/auth/login}" class="btn btn-outline-primary btn-lg">Sign In</a>
+            </div>
+            <div sec:authorize="isAuthenticated()">
+                <a th:href="@{/jobs}" class="btn btn-primary btn-lg">Browse Jobs</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
